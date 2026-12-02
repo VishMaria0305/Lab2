@@ -4,7 +4,6 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('app_datetime.urls')),
-    path('', include('app_weather.urls')),
+    path('weather/', include('app_weather.urls')),
     path('', include('app_store.urls')),
 ]
-
