@@ -6,15 +6,14 @@ def filtering_category(database: dict,
                        ordering_key: [int, str] = None,
                        reverse: bool = False):
     if category_key is not None:
-        result = [data for data in database.values() if data['category'] == category_key]
+        result = {key: value for key, value in database.items() if value['category'] == category_key}
     else:
-        result = list(database.values())
+        result = database
 
     if ordering_key is not None:
-        result.sort(key=lambda x: (x[ordering_key] is None, x[ordering_key]), reverse=reverse)
+        result = dict(sorted(result.items(), key=lambda x: (x[1][ordering_key] is None, x[1][ordering_key]), reverse=reverse))
 
     return result
-
 
 
 def view_in_cart() -> dict:
@@ -23,12 +22,15 @@ def view_in_cart() -> dict:
     :return: Содержимое 'cart.json'
     """
     if os.path.exists('cart.json'):
-        ...
+        with open('cart.json', encoding='utf-8') as f:
+            return json.load(f)
+
     cart = {'products': {}}
     with open('cart.json', mode='w', encoding='utf-8') as f:
         json.dump(cart, f)
 
     return cart
+
 
 
 def add_to_cart(id_product: str) -> bool:
