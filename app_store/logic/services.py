@@ -16,48 +16,62 @@ def filtering_category(database: dict,
     return result
 
 
-def view_in_cart() -> dict:
+def view_in_cart(username: str = '') -> dict:
     """
-    Просматривает содержимое cart.json
-    :return: Содержимое 'cart.json'
+    Просматривает содержимое cart.json для конкретного пользователя
     """
+    empty_user_cart = {'products': {}}
+
     if os.path.exists('cart.json'):
         with open('cart.json', encoding='utf-8') as f:
-            return json.load(f)
+            data = json.load(f)
+            if username in data:
+                return data[username]
+            else:
+                data[username] = empty_user_cart
+    else:
+        data = {username: empty_user_cart}
 
-    cart = {'products': {}}
     with open('cart.json', mode='w', encoding='utf-8') as f:
-        json.dump(cart, f)
+        json.dump(data, f)
 
-    return cart
+    return data[username]
 
 
-
-def add_to_cart(id_product: str) -> bool:
+def add_to_cart(id_product: str, username: str = '') -> bool:
     """
-    Добавляет продукт в корзину. Если в корзине нет данного продукта, то добавляет его с количеством равное 1.
-    Если в корзине есть такой продукт, то добавляет количеству данного продукта + 1.
+    Добавляет продукт в корзину пользователя.
     """
-    cart = view_in_cart()
+    cart = view_in_cart(username)
     if id_product.isdigit() and int(id_product) in DATABASE:
         if id_product in cart['products']:
             cart['products'][id_product] += 1
         else:
             cart['products'][id_product] = 1
+
+        with open('cart.json', encoding='utf-8') as f:
+            data = json.load(f)
+        data[username] = cart
+
         with open('cart.json', mode='w', encoding='utf-8') as f:
-            json.dump(cart, f)
+            json.dump(data, f)
         return True
     return False
 
 
-def remove_from_cart(id_product: str) -> bool:
+def remove_from_cart(id_product: str, username: str = '') -> bool:
     """
-    Удаляет позицию продукта из корзины.
+    Удаляет позицию продукта из корзины пользователя.
     """
-    cart = view_in_cart()
+    cart = view_in_cart(username)
     if id_product in cart['products']:
         cart['products'].pop(id_product)
+
+        with open('cart.json', encoding='utf-8') as f:
+            data = json.load(f)
+        data[username] = cart
+
         with open('cart.json', mode='w', encoding='utf-8') as f:
-            json.dump(cart, f)
+            json.dump(data, f)
         return True
     return False

@@ -59,7 +59,13 @@
 	          <li class="nav-item active"><a href="{% url 'app_store:shop_view' %}" class="nav-link">Магазин</a></li>
 	          <li class="nav-item"><a href="#" class="nav-link">Избранное</a></li>
 	          <li class="nav-item cta cta-colored"><a href="{% url 'app_store:cart_view' %}" class="nav-link"><span class="icon-shopping_cart"></span></a></li>
-	          <li class="nav-item"><a href="#" class="nav-link">Войти в аккаунт</a></li>
+	          {% if user.is_authenticated %}
+    <li class="nav-item"><a href="#" class="nav-link">Привет, {{ user.username }}!</a></li>
+    <li class="nav-item"><a href="{% url 'app_login:logout_view' %}" class="nav-link">Выйти</a></li>
+{% else %}
+    <li class="nav-item"><a href="{% url 'app_login:login_view' %}" class="nav-link">Войти в аккаунт</a></li>
+{% endif %}
+
 	        </ul>
 	      </div>
 	    </div>
