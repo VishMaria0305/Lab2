@@ -61,7 +61,8 @@
 	    							<a href="{% url 'app_store:add_now' id %}" class="buy-now d-flex justify-content-center align-items-center mx-1">
 	    								<span><i class="ion-ios-cart"></i></span>
 	    							</a>
-	    							<a href="#" class="heart d-flex justify-content-center align-items-center ">
+	    							<a href="#" class="heart d-flex justify-content-center align-items-center " data-product-id="{{ id }}">
+
 	    								<span><i class="ion-ios-heart"></i></span>
 	    							</a>
     							</div>
@@ -73,4 +74,83 @@
     		</div>
     	</div>
     </section>
+<script>
+    // Функция для показа всплывающего сообщения
+    function showPopupMessage(productID, message) {
+        let popup = document.createElement('div');
+        popup.className = 'custom-popup';
+        popup.textContent = message;
+        document.body.appendChild(popup);
+        let heartElement = document.querySelector(`.heart[data-product-id="${productID}"]`);
+        let rect = heartElement.getBoundingClientRect();
+        popup.style.left = `${rect.left + window.scrollX}px`;
+        popup.style.top = `${rect.top + window.scrollY - 30}px`;
+        setTimeout(() => {
+            popup.remove();
+        }, 1000);
+    }
+
+    // Отправка запроса на сервер при клике на сердечко
+    function toggleWishlistState(event) {
+        event.preventDefault();
+        let link = event.currentTarget;
+        let productId = link.getAttribute('data-product-id');
+        if (!productId) return;
+
+        let action = link.classList.contains('in-wishlist') ? 'del' : 'add';
+        let url = `/wishlist/api/${action}/${productId}`;
+
+        fetch(url, { method: 'GET' })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(errorData => {
+                    throw new Error(errorData.answer || 'Ошибка запроса');
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.answer) {
+                if (action === 'add') {
+                    link.classList.add('in-wishlist');
+                    link.querySelector('i').style.color = 'red';
+                    showPopupMessage(productId, 'Продукт успешно добавлен в избранное');
+                } else if (action === 'del') {
+                    link.classList.remove('in-wishlist');
+                    link.querySelector('i').style.color = '';
+                    showPopupMessage(productId, 'Продукт успешно удален из избранного');
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка:', error);
+            if (error.message === 'Пользователь не авторизован') {
+                window.location.href = '/login/';
+            }
+        });
+    }
+
+    // Подкрашиваем сердечки тех товаров, которые уже в избранном, при загрузке страницы
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/wishlist/api/', { method: 'GET' })
+        .then(response => response.json())
+        .then(data => {
+            if (data.products && Array.isArray(data.products)) {
+                data.products.forEach(productId => {
+                    let heartElement = document.querySelector(`.heart[data-product-id="${productId}"]`);
+                    if (heartElement) {
+                        heartElement.classList.add('in-wishlist');
+                        heartElement.querySelector('i').style.color = 'red';
+                    }
+                });
+            }
+        })
+        .catch(error => console.error('Ошибка при получении данных о избранном:', error));
+
+        document.querySelectorAll('.heart').forEach(link => {
+            link.addEventListener('click', toggleWishlistState);
+        });
+    });
+</script>
+
 {% endblock %}
